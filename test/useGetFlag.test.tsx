@@ -67,6 +67,23 @@ describe('useGetFlag hook', () => {
     });
   });
 
+  it('passes hasConsented on user context to getFlag', async () => {
+    const deniedContext: IVWOContextModel = { id: 'user-1234', hasConsented: false };
+    (mockVwoClient.getFlag as jest.Mock).mockResolvedValueOnce(mockFlag);
+
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <VWOProvider client={mockVwoClient as IVWOClient} userContext={deniedContext}>
+        {children}
+      </VWOProvider>
+    );
+
+    renderHook(() => useGetFlag('feature-key'), { wrapper });
+
+    await waitFor(() => {
+      expect(mockVwoClient.getFlag).toHaveBeenCalledWith('feature-key', deniedContext);
+    });
+  });
+
   it('logs error when featureKey is missing', () => {
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <VWOProvider client={mockVwoClient as IVWOClient} userContext={mockContext}>

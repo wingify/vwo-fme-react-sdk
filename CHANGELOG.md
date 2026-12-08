@@ -5,6 +5,43 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.90.0] - 2026-12-08
+
+### Added
+
+- Support for `hasConsented` on user context. Pass `hasConsented: false` to skip flag decisions and user events until consent is granted (defaults to allowed when omitted).
+
+  ```jsx
+  import { WingifyProvider, useGetFlag, useTrackEvent } from 'wingify-fme-react-sdk';
+
+  const userContext = {
+    id: 'unique_user_id',
+    hasConsented: false, // from your CMP; omit or true to allow tracking
+  };
+
+  function Feature() {
+    const { flag, isReady } = useGetFlag('feature_key');
+    const { trackEvent } = useTrackEvent();
+
+    if (!isReady) return null;
+
+    // When hasConsented is false: flag is disabled, trackEvent is skipped
+    return (
+      <button type="button" onClick={() => trackEvent('eventName')}>
+        {flag.isEnabled() ? 'On' : 'Off'}
+      </button>
+    );
+  }
+
+  function App() {
+    return (
+      <WingifyProvider config={{ accountId: '123456', sdkKey: '32-alpha-numeric-sdk-key' }} userContext={userContext}>
+        <Feature />
+      </WingifyProvider>
+    );
+  }
+  ```
+
 ## [1.70.0] - 2026-10-13
 
 ### Fixed

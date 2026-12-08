@@ -9539,15 +9539,15 @@ verror@1.10.0:
     core-util-is "1.0.2"
     extsprintf "^1.2.0"
 
-vwo-fme-node-sdk@^1.70.2:
-  version "1.70.2"
-  resolved "https://registry.yarnpkg.com/vwo-fme-node-sdk/-/vwo-fme-node-sdk-1.70.2.tgz#1ded1d1a1527db0e8ea3f6f96c3053badba691df"
-  integrity sha512-feWVpET5O/ROTbpuCzf7DPuqnS50sWTZZ/UuiUektvb0U3w4PA9SL+br1crMFmkR3+bbS9RN+M6E1yDid2plHA==
+vwo-fme-node-sdk@^1.90.1:
+  version "1.90.1"
+  resolved "https://registry.yarnpkg.com/vwo-fme-node-sdk/-/vwo-fme-node-sdk-1.90.1.tgz#7aaf28588f4d95354ec9feadb082cec468867b84"
+  integrity sha512-P6i82YxvQzkr4Jwsimb7INk3RBnw8IT9NelYpttVYgFT1tCl2zSn51M2Ant32cZjzqPjShIhBZ8B5fk9880XZw==
   dependencies:
     murmurhash "^2.0.1"
     superstruct "^0.14.x"
     uuid "^9.0.1"
-    wingify-fme-sdk-log-messages "^2.0.0"
+    wingify-fme-sdk-log-messages "^2.5.0"
   optionalDependencies:
     node-fetch "^3.3.2"
 
@@ -9743,22 +9743,22 @@ which@^2.0.1, which@^2.0.2:
   dependencies:
     isexe "^2.0.0"
 
-wingify-fme-node-sdk@^1.70.2:
-  version "1.70.2"
-  resolved "https://registry.yarnpkg.com/wingify-fme-node-sdk/-/wingify-fme-node-sdk-1.70.2.tgz#4c16e5e563d1847cc8d9a9e9255a3f78d11eb3ca"
-  integrity sha512-8dy+I6GNl2XLX+aTFV8feLTE09uzSQkOQy1K13AjgCSg9N92SawRaFpYq9xPCtgOl55N6x9P4fe8LZ8BBv3HHQ==
+wingify-fme-node-sdk@^1.90.1:
+  version "1.90.1"
+  resolved "https://registry.yarnpkg.com/wingify-fme-node-sdk/-/wingify-fme-node-sdk-1.90.1.tgz#1abab96f93f707904111a59f61a4b52059c6c71e"
+  integrity sha512-mRXWeQMYLxeSiQuz74dLxEsJMkbrf6N8BhIugZkdeA4jEKq5TYfumNovTzKI09LObnYgKlng/KRsRh1OGJCy+g==
   dependencies:
     murmurhash "^2.0.1"
     superstruct "^0.14.x"
     uuid "^9.0.1"
-    wingify-fme-sdk-log-messages "^2.0.0"
+    wingify-fme-sdk-log-messages "^2.5.0"
   optionalDependencies:
     node-fetch "^3.3.2"
 
-wingify-fme-sdk-log-messages@^2.0.0:
-  version "2.0.0"
-  resolved "https://registry.yarnpkg.com/wingify-fme-sdk-log-messages/-/wingify-fme-sdk-log-messages-2.0.0.tgz#717c7266452bfab89d14d547263c437059a09bff"
-  integrity sha512-yf5P/4AVNvjWhu7RGx52jK9iJ8m0Qxg/m1u/achcs1w7oQMfODL7zwNEV6KjUAqHEqo+b5Tp9ce+NtjM2vx3rQ==
+wingify-fme-sdk-log-messages@^2.5.0:
+  version "2.5.0"
+  resolved "https://registry.yarnpkg.com/wingify-fme-sdk-log-messages/-/wingify-fme-sdk-log-messages-2.5.0.tgz#a1b7a1ff539947c0372bb12fdc122a8bb9681400"
+  integrity sha512-6UVBYF0WUV8zJ3trL7URpUkNyuXRjOgkaBNiAei7nktydrH+2tmV3Zq4r1lLMtOt60uWF4kAvoDbH3ycbktSow==
 
 word-wrap@^1.2.5, word-wrap@~1.2.3:
   version "1.2.5"

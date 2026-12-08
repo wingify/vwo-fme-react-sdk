@@ -334,6 +334,8 @@ The VWO FME React SDK offers a comprehensive suite of React hooks that enable se
 
 The `context` object uniquely identifies users and is crucial for consistent feature rollouts. A typical `context` includes an `id` for identifying the user. It can also include other attributes that can be used for targeting and segmentation, such as `customVariables`, `userAgent` and `ipAddress`.
 
+Pass `hasConsented: false` when the user has not consented to user tracking. Flag decisions are skipped (disabled defaults), and events, attributes, and impressions are not sent. Omit it or set `true` to allow tracking (default).
+
 #### Parameters Table
 
 The following table explains all the parameters in the `context` object:
@@ -344,6 +346,7 @@ The following table explains all the parameters in the `context` object:
 | `customVariables` | Custom attributes for targeting.                                           | No           | Object   | `{ age: 25, location: 'US' }`     |
 | `userAgent`       | User agent string for identifying the user's browser and operating system. | No           | String   | `'Mozilla/5.0 ... Safari/537.36'` |
 | `ipAddress`       | IP address of the user.                                                    | No           | String   | `'1.1.1.1'`                       |
+| `hasConsented`    | Whether the user has consented to user tracking. Defaults to `true`.       | No           | Boolean  | `false`                           |
 
 #### Example
 
@@ -361,6 +364,7 @@ const userContext: IVWOContextModel = {
   userAgent:
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
   ipAddress: '1.1.1.1',
+  hasConsented: false, // optional; omit or true to allow tracking
 };
 ```
 
@@ -378,6 +382,7 @@ const userContext: IWingifyContextModel = {
   userAgent:
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
   ipAddress: '1.1.1.1',
+  hasConsented: false, // optional; omit or true to allow tracking
 };
 ```
 
