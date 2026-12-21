@@ -137,6 +137,14 @@ var LogMessageEnum;
   LogMessageEnum["VWO_NOT_READY_IN_USE_GET_FLAG"] = "{brand} is not ready in useGetFlag hook";
   LogMessageEnum["VWO_GET_FLAG_FEATURE_KEY_REQUIRED"] = "Feature key is required for useGetFlag hook";
   LogMessageEnum["VWO_GET_FLAG_ERROR"] = "Error fetching feature flag - {featureKey}: {error}";
+  // useGetFlags Messages
+  LogMessageEnum["VWO_NOT_READY_IN_USE_GET_FLAGS"] = "{brand} is not ready in useGetFlags hook";
+  LogMessageEnum["VWO_GET_FLAGS_INVALID_FLAG_NAMES"] = "flagNames in {hookName} must be an array of feature keys, or null to evaluate every flag";
+  LogMessageEnum["VWO_GET_FLAGS_ERROR"] = "Error fetching feature flags in {hookName}: {error}";
+  // useFetchFlags Messages
+  LogMessageEnum["VWO_NOT_READY_IN_USE_FETCH_FLAGS"] = "{brand} is not ready in useFetchFlags hook";
+  LogMessageEnum["VWO_FETCH_FLAGS_INVALID_FLAG_NAMES"] = "flagNames in {hookName} must be an array of feature keys, or null to evaluate every flag";
+  LogMessageEnum["VWO_FETCH_FLAGS_ERROR"] = "Error fetching feature flags in {hookName}: {error}";
   // useGetFlagVariable Messages
   LogMessageEnum["VWO_GET_FLAG_VARIABLES_FLAG_REQUIRED"] = "Flag is required for useGetFlagVariables hook and should be an object";
   LogMessageEnum["VWO_GET_FLAG_VARIABLES_ERROR"] = "Error getting flag variables: {error}";
@@ -244,6 +252,8 @@ var HookEnum;
   HookEnum["VWO_CLIENT"] = "useVWOClient";
   HookEnum["VWO_CONTEXT"] = "useVWOContext";
   HookEnum["VWO_GET_FLAG"] = "useGetFlag";
+  HookEnum["VWO_GET_FLAGS"] = "useGetFlags";
+  HookEnum["VWO_FETCH_FLAGS"] = "useFetchFlags";
   HookEnum["VWO_GET_FLAG_VARIABLE"] = "useGetFlagVariable";
   HookEnum["VWO_GET_FLAG_VARIABLES"] = "useGetFlagVariables";
   HookEnum["VWO_TRACK_EVENT"] = "useTrackEvent";
@@ -522,6 +532,201 @@ const useGetFlag = (featureKey, context) => {
  * limitations under the License.
  */
 /**
+ * Evaluates several feature flags and sends impressions immediately.
+ *
+ * Same shape as useGetFlag, but it calls vwoClient.getFlags instead of getFlag.
+ * Pass the feature keys you need. Pass null, omit the list, or pass an empty list
+ * to evaluate every flag in settings. Impressions are sent during this call.
+ * The hook does not take a tracking flag. The client default sends impressions.
+ *
+ * @param {string[] | null} [flagNames] - Feature keys to evaluate. Null or empty evaluates every flag.
+ * @param {IVWOContextModel} [context] - User context. Uses the provider context when omitted.
+ * @returns {IFlags} Flags keyed by feature key, and whether the call has finished.
+ */
+const useGetFlags = (flagNames, context) => {
+  const {
+    vwoClient,
+    userContext,
+    setUserContext,
+    isReady
+  } = useVWOContext();
+  const [flags, setFlags] = useState({});
+  const [isLoading, setIsLoading] = useState(true);
+  const logger = getLogger();
+  // store the flag names in a stable variable to avoid unnecessary re renders.
+  const stableFlagNames = useMemo(() => {
+    // return flag names if they are provided, otherwise return null
+    return flagNames != null ? flagNames : null;
+  }, [JSON.stringify(flagNames != null ? flagNames : null)]);
+  // similarly store the user context in stable variable to avoid unnecessary re renders.
+  const stableUserContext = useMemo(() => {
+    return context || userContext || {};
+  }, [JSON.stringify(context || userContext || {})]);
+  const getFlags = useCallback(async () => {
+    try {
+      // check if the client is ready
+      if (!isReady) {
+        logger.error(LogMessageEnum.VWO_NOT_READY_IN_USE_GET_FLAGS);
+        return;
+      }
+      // Two arguments only. The client sends impressions. Callers cannot drop them.
+      const flagsByFeatureKey = await vwoClient.getFlags(stableFlagNames, stableUserContext);
+      setFlags(flagsByFeatureKey);
+      setUserContext(stableUserContext);
+    } catch (error) {
+      logHookError(logger, {
+        error,
+        hookName: HookEnum.VWO_GET_FLAGS
+      }, LogMessageEnum.VWO_GET_FLAGS_ERROR);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [stableFlagNames, stableUserContext, isReady]);
+  useEffect(() => {
+    try {
+      // A string or object is not a flag list. An empty array is valid and means every flag.
+      if (stableFlagNames !== null && !Array.isArray(stableFlagNames)) {
+        logger.error(buildMessage(LogMessageEnum.VWO_GET_FLAGS_INVALID_FLAG_NAMES, {
+          hookName: HookEnum.VWO_GET_FLAGS
+        }));
+        return;
+      }
+      if (!isObject(stableUserContext) || !stableUserContext.id) {
+        logger.error(buildMessage(LogMessageEnum.INVALID_CONTEXT, {
+          hookName: HookEnum.VWO_GET_FLAGS
+        }));
+        return;
+      }
+      if (isReady && vwoClient && stableUserContext) {
+        getFlags();
+      }
+    } catch (error) {
+      logHookError(logger, {
+        error,
+        hookName: HookEnum.VWO_GET_FLAGS
+      }, LogMessageEnum.VWO_GET_FLAGS_ERROR);
+    }
+  }, [JSON.stringify(stableFlagNames), JSON.stringify(stableUserContext), isReady]);
+  return {
+    flags,
+    isReady: !isLoading
+  };
+};
+
+/**
+ * Copyright 2025-2026 Wingify Software Pvt. Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/**
+ * Evaluates several feature flags without sending impressions.
+ *
+ * Same shape as useGetFlag, but it calls vwoClient.fetchFlags.
+ * The decision comes back now. Call flag.exposeResult() later, when the variation is shown.
+ * This hook does not call exposeResult. Pass null, omit the list, or pass an empty list
+ * to evaluate every flag in settings.
+ *
+ * @param {string[] | null} [flagNames] - Feature keys to evaluate. Null or empty evaluates every flag.
+ * @param {IVWOContextModel} [context] - User context. Uses the provider context when omitted.
+ * @returns {IFlags} Flags keyed by feature key, and whether the call has finished.
+ */
+const useFetchFlags = (flagNames, context) => {
+  const {
+    vwoClient,
+    userContext,
+    setUserContext,
+    isReady
+  } = useVWOContext();
+  const [flags, setFlags] = useState({});
+  const [isLoading, setIsLoading] = useState(true);
+  const logger = getLogger();
+  // store the flag names in a stable memoized value
+  const stableFlagNames = useMemo(() => {
+    return flagNames != null ? flagNames : null;
+  }, [JSON.stringify(flagNames != null ? flagNames : null)]);
+  // store the user context in a stable memoized value
+  const stableUserContext = useMemo(() => {
+    return context || userContext || {};
+  }, [JSON.stringify(context || userContext || {})]);
+  // fetch flags function
+  const fetchFlags = useCallback(async () => {
+    try {
+      if (!isReady) {
+        logger.error(LogMessageEnum.VWO_NOT_READY_IN_USE_FETCH_FLAGS);
+        return;
+      }
+      // call fetchFlags method
+      const flagsByFeatureKey = await vwoClient.fetchFlags(stableFlagNames, stableUserContext);
+      setFlags(flagsByFeatureKey);
+      setUserContext(stableUserContext);
+    } catch (error) {
+      logHookError(logger, {
+        error,
+        hookName: HookEnum.VWO_FETCH_FLAGS
+      }, LogMessageEnum.VWO_FETCH_FLAGS_ERROR);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [stableFlagNames, stableUserContext, isReady]);
+  useEffect(() => {
+    try {
+      // A string or object is not a flag list. An empty array is valid and means every flag.
+      if (stableFlagNames !== null && !Array.isArray(stableFlagNames)) {
+        logger.error(buildMessage(LogMessageEnum.VWO_FETCH_FLAGS_INVALID_FLAG_NAMES, {
+          hookName: HookEnum.VWO_FETCH_FLAGS
+        }));
+        return;
+      }
+      // check if the user context is valid
+      if (!isObject(stableUserContext) || !stableUserContext.id) {
+        logger.error(buildMessage(LogMessageEnum.INVALID_CONTEXT, {
+          hookName: HookEnum.VWO_FETCH_FLAGS
+        }));
+        return;
+      }
+      // call fetchFlags function if the vwoClient is ready and the user context is valid
+      if (isReady && vwoClient && stableUserContext) {
+        fetchFlags();
+      }
+    } catch (error) {
+      logHookError(logger, {
+        error,
+        hookName: HookEnum.VWO_FETCH_FLAGS
+      }, LogMessageEnum.VWO_FETCH_FLAGS_ERROR);
+    }
+  }, [JSON.stringify(stableFlagNames), JSON.stringify(stableUserContext), isReady]);
+  return {
+    flags,
+    isReady: !isLoading
+  };
+};
+
+/**
+ * Copyright 2025-2026 Wingify Software Pvt. Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/**
  * Hook to get all variables from a flag
  * @param flag - The flag to get the variables from
  * @returns The variables from the flag
@@ -748,5 +953,5 @@ function WingifyProvider(props) {
   return /*#__PURE__*/React.createElement(VWOProvider, props);
 }
 
-export { WingifyProvider, useGetFlag, useGetFlagVariable, useGetFlagVariables, useSetAttribute, useTrackEvent, useVWOClient as useWingifyClient, useVWOContext as useWingifyContext };
+export { WingifyProvider, useFetchFlags, useGetFlag, useGetFlagVariable, useGetFlagVariables, useGetFlags, useSetAttribute, useTrackEvent, useVWOClient as useWingifyClient, useVWOContext as useWingifyContext };
 //# sourceMappingURL=wingify-fme-react-sdk.esm.js.map

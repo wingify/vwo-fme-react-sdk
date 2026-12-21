@@ -32,6 +32,9 @@ export declare function WingifyProvider(props: IWingifyProvider): React.ReactEle
 export { useVWOClient as useWingifyClient } from './useVWOClient';
 export { useGetFlag } from './useGetFlag';
 export type { IFlag } from './useGetFlag';
+export { useGetFlags } from './useGetFlags';
+export { useFetchFlags } from './useFetchFlags';
+export type { IFlags } from './useGetFlags';
 export { useGetFlagVariable } from './useGetFlagVariable';
 export { useGetFlagVariables } from './useGetFlagVariable';
 export { useTrackEvent } from './useTrackEvent';

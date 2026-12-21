@@ -40,6 +40,16 @@ export enum LogMessageEnum {
   VWO_GET_FLAG_FEATURE_KEY_REQUIRED = 'Feature key is required for useGetFlag hook',
   VWO_GET_FLAG_ERROR = 'Error fetching feature flag - {featureKey}: {error}',
 
+  // useGetFlags Messages
+  VWO_NOT_READY_IN_USE_GET_FLAGS = '{brand} is not ready in useGetFlags hook',
+  VWO_GET_FLAGS_INVALID_FLAG_NAMES = 'flagNames in {hookName} must be an array of feature keys, or null to evaluate every flag',
+  VWO_GET_FLAGS_ERROR = 'Error fetching feature flags in {hookName}: {error}',
+
+  // useFetchFlags Messages
+  VWO_NOT_READY_IN_USE_FETCH_FLAGS = '{brand} is not ready in useFetchFlags hook',
+  VWO_FETCH_FLAGS_INVALID_FLAG_NAMES = 'flagNames in {hookName} must be an array of feature keys, or null to evaluate every flag',
+  VWO_FETCH_FLAGS_ERROR = 'Error fetching feature flags in {hookName}: {error}',
+
   // useGetFlagVariable Messages
   VWO_GET_FLAG_VARIABLES_FLAG_REQUIRED = 'Flag is required for useGetFlagVariables hook and should be an object',
   VWO_GET_FLAG_VARIABLES_ERROR = 'Error getting flag variables: {error}',

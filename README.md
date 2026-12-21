@@ -323,6 +323,7 @@ The VWO FME React SDK offers a comprehensive suite of React hooks that enable se
 | Hook                  | Definition                                                     | Example                                                             |
 | --------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `useGetFlag`          | Retrieve feature flag status and variables for a specific user | [Learn how to use feature flags](#basic-feature-flagging)           |
+| `useGetFlags`         | Evaluate several flags at once and send impressions now        | [Learn how to evaluate several flags](#evaluating-multiple-flags)   |
 | `useGetFlagVariable`  | Access individual feature flag variables                       | [Learn how to access individual variables](#basic-feature-flagging) |
 | `useGetFlagVariables` | Get all variables associated with a feature flag               | [Learn how to access all flag variables](#basic-feature-flagging)   |
 | `useTrackEvent`       | Track custom events and user interactions                      | [Learn how to track user events](#custom-event-tracking)            |
@@ -673,6 +674,65 @@ const YourComponent = () => {
 };
 
 export default YourComponent;
+```
+
+</details>
+
+### Evaluating multiple flags
+
+`useGetFlag` still loads one flag. Use `useGetFlags` when you need several flags in one call. Impressions are sent during the call.
+
+Pass a list of feature keys. Pass `null`, omit the list, or pass `[]` to evaluate every flag in settings. An optional `context` overrides the one from the provider. Impressions are always sent during the call.
+
+`useGetFlags` returns `{ flags, isReady }`. `flags` is a map of feature key to flag. Wait for `isReady` before reading it. `useGetFlag` is unchanged.
+
+| Parameter   | Description                                                              |
+| ----------- | ------------------------------------------------------------------------ |
+| `flagNames` | Feature keys to evaluate. `null`, omitted, or `[]` evaluates every flag. |
+| `context`   | Optional user context. Uses the provider context when omitted.           |
+
+Example usage:
+
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
+
+```typescript
+import { useGetFlags } from 'vwo-fme-react-sdk';
+
+const Checkout = () => {
+  const { flags, isReady } = useGetFlags(['checkout', 'pricing']);
+
+  if (!isReady) {
+    return <div>Default/Zero state</div>;
+  }
+
+  const showNewCheckout = flags.checkout?.isEnabled();
+
+  return <div>{showNewCheckout ? 'New checkout' : 'Current checkout'}</div>;
+};
+```
+
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```typescript
+import { useGetFlags } from 'wingify-fme-react-sdk';
+
+const Checkout = () => {
+  const { flags, isReady } = useGetFlags(['checkout', 'pricing']);
+
+  if (!isReady) {
+    return <div>Default/Zero state</div>;
+  }
+
+  const showNewCheckout = flags.checkout?.isEnabled();
+
+  return <div>{showNewCheckout ? 'New checkout' : 'Current checkout'}</div>;
+};
 ```
 
 </details>

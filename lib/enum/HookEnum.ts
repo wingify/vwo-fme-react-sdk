@@ -18,6 +18,8 @@ export enum HookEnum {
   VWO_CLIENT = 'useVWOClient',
   VWO_CONTEXT = 'useVWOContext',
   VWO_GET_FLAG = 'useGetFlag',
+  VWO_GET_FLAGS = 'useGetFlags',
+  VWO_FETCH_FLAGS = 'useFetchFlags',
   VWO_GET_FLAG_VARIABLE = 'useGetFlagVariable',
   VWO_GET_FLAG_VARIABLES = 'useGetFlagVariables',
   VWO_TRACK_EVENT = 'useTrackEvent',
