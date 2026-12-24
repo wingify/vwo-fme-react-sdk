@@ -167,8 +167,12 @@ var LogMessageEnum;
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+const _brand =  "wingify" ;
+const isWingify = _brand === 'wingify';
 const BRAND_DISPLAY_NAME =  'Wingify' ;
 const LOG_PREFIX =  'Wingify-React-SDK' ;
+const SDK_NAME =  'wingify-fme-react-sdk' ;
+const SDK_VERSION = '1.110.0';
 
 /**
  * Copyright 2025-2026 Wingify Software Pvt. Ltd.
@@ -349,7 +353,20 @@ function VWOProvider(props) {
       const initializeVWO = async () => {
         if (!vwoClient && config) {
           // Initialize the VWO SDK instance if vwoClient is not already initialized
-          const instance = await init(config);
+          const instance = await init(isObject(config) ? {
+            // add sdkMeta to the config if its an object
+            ...config,
+            sdkMeta: {
+              ...config.sdkMeta,
+              ...(isWingify ? {
+                _wingify_sdkName: SDK_NAME,
+                _wingify_sdkVersion: SDK_VERSION
+              } : {
+                _vwo_sdkName: SDK_NAME,
+                _vwo_sdkVersion: SDK_VERSION
+              })
+            }
+          } : config);
           startTransition(() => {
             setVwoClient(instance);
             setIsReady(true);

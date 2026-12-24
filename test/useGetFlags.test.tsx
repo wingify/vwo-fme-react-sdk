@@ -122,6 +122,18 @@ describe('useGetFlags hook', () => {
     });
   });
 
+  // Custom attributes live on the user context and must reach getFlags unchanged.
+  it('passes customAttributes on the user context', async () => {
+    const contextWithAttributes: IVWOContextModel = { id: 'user-1234', customAttributes: { plan: 'gold' } };
+    (mockVwoClient.getFlags as jest.Mock).mockResolvedValueOnce({ checkout: checkoutFlag });
+
+    renderHook(() => useGetFlags(['checkout']), { wrapper: wrapperWith(contextWithAttributes) });
+
+    await waitFor(() => {
+      expect(mockVwoClient.getFlags).toHaveBeenCalledWith(['checkout'], contextWithAttributes);
+    });
+  });
+
   // A context passed to the hook overrides the one given to the provider.
   it('uses the hook context when it is passed, instead of the provider context', async () => {
     const hookContext: IVWOContextModel = { id: 'user-from-hook' };

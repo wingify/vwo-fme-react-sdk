@@ -16,3 +16,5 @@
 export declare const isWingify: boolean;
 export declare const BRAND_DISPLAY_NAME: string;
 export declare const LOG_PREFIX: string;
+export declare const SDK_NAME: string;
+export declare const SDK_VERSION = '1.110.0';

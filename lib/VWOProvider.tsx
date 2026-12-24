@@ -20,6 +20,8 @@ import { VWOContext } from './VWOContext';
 import { initLogger } from './services/LoggerService';
 import { LogMessageEnum } from './enum/LogMessageEnum';
 import { logHookError } from './utils/LogMessageUtil';
+import { isWingify, SDK_NAME, SDK_VERSION } from './constants/Constants';
+import { isObject } from './utils/WingifyPackages';
 
 // React < 18 has no startTransition; run the callback synchronously there.
 const startTransition: (callback: () => void) => void = React.startTransition ?? ((callback) => callback());
@@ -84,7 +86,20 @@ export function VWOProvider(props: IVWOProvider): React.ReactElement {
       const initializeVWO = async () => {
         if (!vwoClient && config) {
           // Initialize the VWO SDK instance if vwoClient is not already initialized
-          const instance = await init(config);
+          const instance = await init(
+            isObject(config)
+              ? {
+                  // add sdkMeta to the config if its an object
+                  ...config,
+                  sdkMeta: {
+                    ...config.sdkMeta,
+                    ...(isWingify
+                      ? { _wingify_sdkName: SDK_NAME, _wingify_sdkVersion: SDK_VERSION }
+                      : { _vwo_sdkName: SDK_NAME, _vwo_sdkVersion: SDK_VERSION }),
+                  },
+                }
+              : config,
+          );
           startTransition(() => {
             setVwoClient(instance);
             setIsReady(true);

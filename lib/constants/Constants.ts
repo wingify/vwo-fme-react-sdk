@@ -19,3 +19,6 @@ const _brand: string = typeof __SDK_BRAND__ !== 'undefined' ? __SDK_BRAND__ : 'v
 export const isWingify = _brand === 'wingify';
 export const BRAND_DISPLAY_NAME = isWingify ? 'Wingify' : 'VWO';
 export const LOG_PREFIX = isWingify ? 'Wingify-React-SDK' : 'VWO-React-SDK';
+
+export const SDK_NAME = isWingify ? 'wingify-fme-react-sdk' : 'vwo-fme-react-sdk';
+export const SDK_VERSION = '1.110.0';

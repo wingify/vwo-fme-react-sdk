@@ -100,6 +100,18 @@ describe('useFetchFlags hook', () => {
     });
   });
 
+  // Custom attributes live on the user context and must reach fetchFlags unchanged.
+  it('passes customAttributes on the user context', async () => {
+    const contextWithAttributes: IVWOContextModel = { id: 'user-1234', customAttributes: { plan: 'gold' } };
+    (mockVwoClient.fetchFlags as jest.Mock).mockResolvedValueOnce({ checkout: checkoutFlag });
+
+    renderHook(() => useFetchFlags(['checkout']), { wrapper: wrapperWith(contextWithAttributes) });
+
+    await waitFor(() => {
+      expect(mockVwoClient.fetchFlags).toHaveBeenCalledWith(['checkout'], contextWithAttributes);
+    });
+  });
+
   // A string is not a flag list, so the hook logs and does not call the client.
   it('logs and skips the call when flagNames is not a list', async () => {
     const { result } = renderHook(() => useFetchFlags('checkout' as unknown as string[]), {

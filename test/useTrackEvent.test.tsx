@@ -131,4 +131,15 @@ describe('useTrackEvent', () => {
 
     expect(mockVWOContext.vwoClient.trackEvent).toHaveBeenCalledWith('eventName', deniedContext, {});
   });
+
+  it('forwards customAttributes on user context to trackEvent', async () => {
+    const contextWithAttributes = { id: '1234', customAttributes: { plan: 'gold' } };
+    (useVWOContext as jest.Mock).mockReturnValue({ ...mockVWOContext, userContext: contextWithAttributes });
+    mockVWOContext.vwoClient.trackEvent.mockResolvedValue({ success: true });
+
+    const { result } = renderHook(() => useTrackEvent());
+    await result.current.trackEvent('eventName');
+
+    expect(mockVWOContext.vwoClient.trackEvent).toHaveBeenCalledWith('eventName', contextWithAttributes, {});
+  });
 });

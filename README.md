@@ -333,7 +333,9 @@ The VWO FME React SDK offers a comprehensive suite of React hooks that enable se
 
 ### User Context
 
-The `context` object uniquely identifies users and is crucial for consistent feature rollouts. A typical `context` includes an `id` for identifying the user. It can also include other attributes that can be used for targeting and segmentation, such as `customVariables`, `userAgent` and `ipAddress`.
+The `context` object uniquely identifies users and is crucial for consistent feature rollouts. A typical `context` includes an `id` for identifying the user. It can also include other attributes that can be used for targeting and segmentation, such as `customVariables`, `customAttributes`, `userAgent` and `ipAddress`.
+
+`customAttributes` are matched by the `custom_attribute` operator in campaign, feature, and holdout segments, with the same operators as custom variables. When campaign pre-segmentation passes, the campaign has no segment, or the user is forced to a variation, every pair is included on the variation-shown event so reports can be segmented on those values. Holdout impressions include every custom attribute for both in holdout and not in holdout. Impact analysis impressions include every custom attribute for both Flag On and Flag Off. If the same key is also in `customVariables`, the custom variable value is sent.
 
 Pass `hasConsented: false` when the user has not consented to user tracking. Flag decisions are skipped (disabled defaults), and events, attributes, and impressions are not sent. Omit it or set `true` to allow tracking (default).
 
@@ -341,13 +343,14 @@ Pass `hasConsented: false` when the user has not consented to user tracking. Fla
 
 The following table explains all the parameters in the `context` object:
 
-| **Parameter**     | **Description**                                                            | **Required** | **Type** | **Example**                       |
-| ----------------- | -------------------------------------------------------------------------- | ------------ | -------- | --------------------------------- |
-| `id`              | Unique identifier for the user.                                            | Yes          | String   | `'unique_user_id'`                |
-| `customVariables` | Custom attributes for targeting.                                           | No           | Object   | `{ age: 25, location: 'US' }`     |
-| `userAgent`       | User agent string for identifying the user's browser and operating system. | No           | String   | `'Mozilla/5.0 ... Safari/537.36'` |
-| `ipAddress`       | IP address of the user.                                                    | No           | String   | `'1.1.1.1'`                       |
-| `hasConsented`    | Whether the user has consented to user tracking. Defaults to `true`.       | No           | Boolean  | `false`                           |
+| **Parameter**      | **Description**                                                            | **Required** | **Type** | **Example**                       |
+| ------------------ | -------------------------------------------------------------------------- | ------------ | -------- | --------------------------------- |
+| `id`               | Unique identifier for the user.                                            | Yes          | String   | `'unique_user_id'`                |
+| `customVariables`  | Custom variables for targeting.                                            | No           | Object   | `{ age: 25, location: 'US' }`     |
+| `customAttributes` | Custom attributes for targeting. See [User Context](#user-context).        | No           | Object   | `{ plan: 'gold' }`                |
+| `userAgent`        | User agent string for identifying the user's browser and operating system. | No           | String   | `'Mozilla/5.0 ... Safari/537.36'` |
+| `ipAddress`        | IP address of the user.                                                    | No           | String   | `'1.1.1.1'`                       |
+| `hasConsented`     | Whether the user has consented to user tracking. Defaults to `true`.       | No           | Boolean  | `false`                           |
 
 #### Example
 
@@ -362,6 +365,7 @@ import { IVWOContextModel } from 'vwo-fme-react-sdk';
 const userContext: IVWOContextModel = {
   id: 'unique_user_id',
   customVariables: { age: 25, location: 'US' },
+  customAttributes: { plan: 'gold' },
   userAgent:
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
   ipAddress: '1.1.1.1',
@@ -380,6 +384,7 @@ import { IWingifyContextModel } from 'wingify-fme-react-sdk';
 const userContext: IWingifyContextModel = {
   id: 'unique_user_id',
   customVariables: { age: 25, location: 'US' },
+  customAttributes: { plan: 'gold' },
   userAgent:
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
   ipAddress: '1.1.1.1',

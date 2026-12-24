@@ -5,6 +5,40 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.110.0] - 2026-12-24
+
+### Added
+
+- Added support for custom attribute targeting. Pass `customAttributes` on the user context so campaign, feature, and holdout segments can target them with the `custom_attribute` operator, using the same operators as custom variables. When campaign pre-segmentation passes, the campaign has no segment, or the user is forced to a variation, every custom attribute is included on the variation-shown event. Holdout impressions include every custom attribute for both in holdout and not in holdout. Impact analysis impressions include every custom attribute for both Flag On and Flag Off. If the same key is also in `customVariables`, that value is sent.
+
+  ```jsx
+  import { WingifyProvider, useGetFlag } from 'wingify-fme-react-sdk';
+
+  const userContext = {
+    id: 'unique_user_id',
+    customVariables: { age: 25, location: 'US' },
+    customAttributes: { plan: 'gold' },
+  };
+
+  function Feature() {
+    const { flag, isReady } = useGetFlag('feature_key');
+
+    if (!isReady) return null;
+
+    return <div>{flag.isEnabled() ? 'On' : 'Off'}</div>;
+  }
+
+  function App() {
+    return (
+      <WingifyProvider config={{ accountId: '123456', sdkKey: '32-alpha-numeric-sdk-key' }} userContext={userContext}>
+        <Feature />
+      </WingifyProvider>
+    );
+  }
+  ```
+
+- React SDK now sends its own name and version in `sn`/`sv` instead of the underlying JavaScript SDK values.
+
 ## [1.95.0] - 2026-12-11
 
 ### Added

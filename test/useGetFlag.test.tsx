@@ -84,6 +84,23 @@ describe('useGetFlag hook', () => {
     });
   });
 
+  it('passes customAttributes on user context to getFlag', async () => {
+    const contextWithAttributes: IVWOContextModel = { id: 'user-1234', customAttributes: { plan: 'gold' } };
+    (mockVwoClient.getFlag as jest.Mock).mockResolvedValueOnce(mockFlag);
+
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <VWOProvider client={mockVwoClient as IVWOClient} userContext={contextWithAttributes}>
+        {children}
+      </VWOProvider>
+    );
+
+    renderHook(() => useGetFlag('feature-key'), { wrapper });
+
+    await waitFor(() => {
+      expect(mockVwoClient.getFlag).toHaveBeenCalledWith('feature-key', contextWithAttributes);
+    });
+  });
+
   it('logs error when featureKey is missing', () => {
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <VWOProvider client={mockVwoClient as IVWOClient} userContext={mockContext}>
